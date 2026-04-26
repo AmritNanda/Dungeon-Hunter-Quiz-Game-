@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import ParticleBurst from './ParticleBurst';
 import { QUESTIONS } from '../constants/questions';
 import { TIERS } from '../constants/tiers';
-import { playCorrect, playWrong, playTick, playPhaseMusic } from '../utils/audio';
+import { playCorrect, playWrong, playDungeonCorrect, playDungeonWrong, playDungeonTick, playDungeonHeartbeat, stopDungeonHeartbeat, playTick, playPhaseMusic } from '../utils/audio';
 import dungeonVideo from '../assets/video/dungeon_bg.mp4';
 import q1_25Video from '../assets/video/q1-25.mp4';
 import q26_50Video from '../assets/video/q26-50.mp4';
@@ -41,10 +41,12 @@ export default function QuizScreen({ onFinish, audioCtx, isDungeon = false, init
   useEffect(() => {
     if (isDungeon) {
       setTimeLeft(null);
-      return;
+      // Start ambient heartbeat for dungeon atmosphere
+      playDungeonHeartbeat(audioCtx);
+      return () => stopDungeonHeartbeat();
     }
     setTimeLeft(getInitialTime(tier));
-  }, [qIdx, tier, isDungeon]);
+  }, [qIdx, tier, isDungeon, audioCtx]);
 
   const handleNext = useCallback((isCorrect, isSkipped = false) => {
     if (transitioning) return;
@@ -68,6 +70,7 @@ export default function QuizScreen({ onFinish, audioCtx, isDungeon = false, init
     setTimeout(() => {
       const isOver = isDungeon ? (qIdx >= initialQIdx + 9) : (qIdx >= 39);
       if (isOver) {
+        if (isDungeon) stopDungeonHeartbeat();
         onFinish(newScore, [...scores, scoreChange], qIdx + 1);
       } else {
         setQIdx(prev => prev + 1);
@@ -76,7 +79,7 @@ export default function QuizScreen({ onFinish, audioCtx, isDungeon = false, init
         setSelected([]);
       }
     }, delay);
-  }, [qIdx, score, scores, transitioning, onFinish, isDungeon, initialQIdx]);
+  }, [qIdx, score, scores, transitioning, onFinish, isDungeon, initialQIdx, tier]);
 
   useEffect(() => {
     if (timeLeft === null || isDungeon || showLevelTransition) return;
@@ -124,9 +127,9 @@ export default function QuizScreen({ onFinish, audioCtx, isDungeon = false, init
 
   const toggleSelect = useCallback((i) => {
     if (revealed || transitioning || !currentQuestion) return;
-    playTick(audioCtx);
+    isDungeon ? playDungeonTick(audioCtx) : playTick(audioCtx);
     setSelected(s => s.includes(i) ? s.filter(x => x !== i) : [...s, i]);
-  }, [revealed, transitioning, audioCtx, currentQuestion]);
+  }, [revealed, transitioning, audioCtx, currentQuestion, isDungeon]);
 
   const spawnParticles = useCallback(() => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -150,15 +153,15 @@ export default function QuizScreen({ onFinish, audioCtx, isDungeon = false, init
     
     setRevealed(true);
     if (allCorrect) {
-      playCorrect(audioCtx);
+      isDungeon ? playDungeonCorrect(audioCtx) : playCorrect(audioCtx);
       spawnParticles();
     } else {
-      playWrong(audioCtx);
+      isDungeon ? playDungeonWrong(audioCtx) : playWrong(audioCtx);
       setShake(true);
       setTimeout(() => setShake(false), 600);
     }
     handleNext(allCorrect);
-  }, [transitioning, currentQuestion, selected, audioCtx, spawnParticles, handleNext]);
+  }, [transitioning, currentQuestion, selected, audioCtx, spawnParticles, handleNext, isDungeon]);
 
   if (!currentQuestion) return null;
 

@@ -130,7 +130,29 @@ export default function ResultsScreen({ score, scores, onRestart }) {
 
   const totalQuestions = (scores && scores.length) ? scores.length : 1;
   const safeScore = typeof score === 'number' ? score : 0;
-  const pct = Math.max(0, Math.min(100, Math.round(((safeScore / totalQuestions) * 100) * 10) / 10));
+  
+  // Calculate max possible score: determine what each question was WORTH if answered correctly.
+  // For each question at index i in the scores array:
+  //   - Positions 0-9: tier 0 → 1pt, 10-19: tier 1 → 2pt, 20-29: tier 2 → 3pt, 30-39: tier 3 → 4pt
+  //   - Positions 40+: dungeon → 5pt
+  // This works for normal (40q) and full game with dungeon (50q).
+  const safescoresForCalc = scores || [];
+  const isDungeonOnly = totalQuestions <= 10 && safescoresForCalc.some(s => s === 5);
+  
+  let maxPossibleScore = 0;
+  for (let i = 0; i < totalQuestions; i++) {
+    if (isDungeonOnly) {
+      maxPossibleScore += 5; // All dungeon questions
+    } else if (i >= 40) {
+      maxPossibleScore += 5; // Dungeon tier
+    } else {
+      const tier = Math.min(Math.floor(i / 10), 3);
+      maxPossibleScore += (tier + 1);
+    }
+  }
+  maxPossibleScore = maxPossibleScore || 1;
+  
+  const pct = Math.max(0, Math.min(100, Math.round((safeScore / maxPossibleScore) * 1000) / 10));
   
   const safescores = scores || [];
   const correct = safescores.filter(s => s > 0).length;

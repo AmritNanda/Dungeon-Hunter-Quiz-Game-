@@ -22,6 +22,18 @@ Dungeon Hunter is an interactive web-based progressive quiz platform. Players st
 
 ---
 
+## 🛠️ Customization
+
+Dungeon Hunter is fully customizable! You can easily make it your own by modifying the question set.
+
+1.  Navigate to `src/constants/questions.js`.
+2.  Update the `QUESTIONS` array with your own categories, questions, and options.
+3.  **Boom!** You have your own uniquely themed high-fantasy quiz.
+
+Enjoy crafting your own dungeon challenges!
+
+---
+
 ## 🗂️ Directory Tree
 
 Here is the structural layout of the project.
@@ -76,8 +88,8 @@ Want to run Dungeon Hunter on your local machine?
 
 1.  **Clone the Repository**
     ```bash
-    git clone https://github.com/your-username/dungeon-hunter.git
-    cd dungeon-hunter
+    git clone https://github.com/AmritNanda/Dungeon-Hunter-Quiz-Game-.git
+    cd Dungeon-Hunter-Quiz-Game-
     ```
 
 2.  **Install Dependencies**

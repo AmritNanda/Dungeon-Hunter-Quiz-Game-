@@ -1,21 +1,27 @@
 import { useState, useRef, useEffect } from "react";
 import dungeonVideo from "../assets/video/dungeon_bg.mp4";
 import doorSoundAsset from "../assets/audio/sfx/dungeon_door.mp3";
-import { stopMusic } from "../utils/audio";
+import { stopMusic, playRevealWhoosh } from "../utils/audio";
 
 export default function DungeonEntryScreen({ onEnter, onDecline }) {
   const doorAudioRef = useRef(null);
+  const audioCtxRef = useRef(null);
   const [revealStage, setRevealStage] = useState(0);
 
   useEffect(() => {
+    // Init AudioContext for synthesized UI sounds
+    try {
+      audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    } catch (e) { /* silent */ }
+
     stopMusic();
     
-    // Staggered reveal for anime-style impact
+    // Staggered reveal for anime-style impact with whoosh sounds
     const timers = [
-      setTimeout(() => setRevealStage(1), 500),
-      setTimeout(() => setRevealStage(2), 1100),
-      setTimeout(() => setRevealStage(3), 1700),
-      setTimeout(() => setRevealStage(4), 2300),
+      setTimeout(() => { setRevealStage(1); playRevealWhoosh(audioCtxRef.current); }, 500),
+      setTimeout(() => { setRevealStage(2); playRevealWhoosh(audioCtxRef.current); }, 1100),
+      setTimeout(() => { setRevealStage(3); playRevealWhoosh(audioCtxRef.current); }, 1700),
+      setTimeout(() => { setRevealStage(4); playRevealWhoosh(audioCtxRef.current); }, 2300),
     ];
     return () => timers.forEach(clearTimeout);
   }, []);

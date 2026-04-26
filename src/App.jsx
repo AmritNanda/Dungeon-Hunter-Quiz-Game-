@@ -6,7 +6,7 @@ import ResultsScreen from "./components/ResultsScreen";
 import RulesScreen from "./components/RulesScreen";
 import DungeonEntryScreen from "./components/DungeonEntryScreen";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { stopMusic, stopDungeonMusic, startDungeonMusic, playPhaseMusic, playDeclineMusic, toggleMusicMuted } from "./utils/audio";
+import { stopMusic, stopDungeonMusic, startDungeonMusic, playPhaseMusic, playDeclineMusic, toggleMusicMuted, stopDungeonHeartbeat } from "./utils/audio";
 
 export default function App() {
   const [screen, setScreen] = useState("loading");
@@ -50,6 +50,7 @@ export default function App() {
     
     stopMusic();
     stopDungeonMusic();
+    stopDungeonHeartbeat();
     if (musicRef.current) clearTimeout(musicRef.current);
     
     if (screen === "dungeon_quiz" && score <= 100) {
@@ -70,6 +71,7 @@ export default function App() {
   const handleDeclineDungeon = useCallback(() => {
     stopMusic();
     stopDungeonMusic();
+    stopDungeonHeartbeat();
     if (musicRef.current) clearTimeout(musicRef.current);
     playDeclineMusic();
     setScreen("results");
@@ -78,7 +80,9 @@ export default function App() {
   const handleRestart = useCallback(() => {
     stopMusic();
     stopDungeonMusic();
+    stopDungeonHeartbeat();
     if (musicRef.current) clearTimeout(musicRef.current);
+    window.hasFlashed = false;
     setResult(null);
     setScreen("splash");
   }, []);
@@ -102,14 +106,6 @@ export default function App() {
         zIndex: screen === "splash" ? 10 : 0,
         transition: "opacity 0.6s ease",
       }}>
-        {screen === "splash" && (
-          <button 
-            style={{ position: 'fixed', top: 10, left: 10, zIndex: 99999, padding: '10px', background: 'red', color: 'white' }}
-            onClick={() => setScreen("dungeon_entry")}
-          >
-            DEV: GOTO DUNGEON
-          </button>
-        )}
         {screen === "splash" && <SplashScreen onStart={handleStart} />}
       </div>
 
